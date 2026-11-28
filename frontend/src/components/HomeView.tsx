@@ -55,30 +55,30 @@ export function HomeView({
   const featuredApps = apps.slice(0, 6);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-slate-50/70 to-blue-50/60 p-6 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-blue-50/40 to-orange-50/40 p-4 sm:p-6 shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 sm:gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200/70 text-blue-700 text-xs font-medium">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200/80 text-orange-700 text-xs font-medium">
+              <Sparkles className="w-3.5 h-3.5 text-orange-600 shrink-0" />
               <span>App Space v0.1.0 · UGOS Pro Ready</span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
               Self-Hosted Apps, Visual Setup &amp; Compose Freedom
             </h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Browse curated community catalogs, configure shared folders with visual step-by-step
               validation, import any <code className="text-xs px-1.5 py-0.5 rounded bg-slate-200/70">docker run</code>{' '}
               or Compose stack, and keep full control over your NAS data paths.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('store')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium shadow-xs transition-colors cursor-pointer"
             >
               <Store className="w-4 h-4" />
               <span>Browse App Store</span>
@@ -86,7 +86,7 @@ export function HomeView({
             <button
               type="button"
               onClick={() => onNavigate('custom')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium shadow-xs transition-colors cursor-pointer"
             >
               <Hammer className="w-4 h-4 text-slate-500" />
               <span>Custom App Builder</span>
@@ -94,9 +94,9 @@ export function HomeView({
             <button
               type="button"
               onClick={onOpenImport}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-medium shadow-xs transition-colors cursor-pointer"
             >
-              <DownloadCloud className="w-4 h-4 text-blue-600" />
+              <DownloadCloud className="w-4 h-4" />
               <span>Import Compose / CLI</span>
             </button>
           </div>
@@ -265,14 +265,14 @@ export function HomeView({
         <button
           type="button"
           onClick={onOpenImport}
-          className="group text-left rounded-2xl border border-slate-200/80 bg-white hover:border-blue-300 hover:shadow-sm p-4 transition-all cursor-pointer"
+          className="group text-left rounded-2xl border border-slate-200/80 bg-white hover:border-orange-300 hover:shadow-sm p-4 transition-all cursor-pointer"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center shrink-0">
               <DownloadCloud className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 group-hover:text-emerald-600 transition-colors">
+              <h3 className="text-sm font-semibold text-slate-900 group-hover:text-orange-600 transition-colors">
                 Import Compose or Docker CLI
               </h3>
               <p className="text-xs text-slate-500">

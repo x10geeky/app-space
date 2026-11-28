@@ -245,7 +245,7 @@ export function CustomAppBuilder({
 
       {/* Right: UGOS Manual App Installation 17-Field Builder */}
       <section className="xl:col-span-8 rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200/80 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <AppIcon src={config.iconUrl} name={config.title || config.image || 'App'} size="sm" />
             <div>
@@ -297,7 +297,7 @@ export function CustomAppBuilder({
           </div>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
           {/* Validation Messages */}
           {validation && validation.issues.length > 0 && (
             <div className="space-y-2">
@@ -470,7 +470,7 @@ export function CustomAppBuilder({
               </button>
             </div>
             {config.ports.map((p, idx) => (
-              <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+              <div key={idx} className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center rounded-xl sm:rounded-none border sm:border-0 border-slate-200/80 p-2.5 sm:p-0 bg-slate-50/50 sm:bg-transparent">
                 <input
                   type="number"
                   value={p.hostPort}
@@ -483,7 +483,7 @@ export function CustomAppBuilder({
                     })
                   }
                   placeholder="Host"
-                  className="col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"
+                  className="col-span-1 sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono"
                 />
                 <input
                   type="number"
@@ -497,7 +497,7 @@ export function CustomAppBuilder({
                     })
                   }
                   placeholder="Container"
-                  className="col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"
+                  className="col-span-1 sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono"
                 />
                 <select
                   value={p.protocol}
@@ -509,7 +509,7 @@ export function CustomAppBuilder({
                       ),
                     })
                   }
-                  className="col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs uppercase font-mono"
+                  className="col-span-1 sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs uppercase font-mono"
                 >
                   <option value="tcp">TCP</option>
                   <option value="udp">UDP</option>
@@ -522,7 +522,7 @@ export function CustomAppBuilder({
                       ports: config.ports.filter((_, i) => i !== idx),
                     })
                   }
-                  className="col-span-1 flex justify-center text-slate-400 hover:text-rose-600 cursor-pointer"
+                  className="col-span-1 flex justify-end sm:justify-center text-slate-400 hover:text-rose-600 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -666,7 +666,7 @@ export function CustomAppBuilder({
             {config.environment.map((env, idx) => {
               const revealed = Boolean(revealedSecrets[idx]);
               return (
-                <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center rounded-xl sm:rounded-none border sm:border-0 border-slate-200/80 p-2.5 sm:p-0 bg-slate-50/50 sm:bg-transparent">
                   <input
                     type="text"
                     value={env.key}
@@ -679,9 +679,9 @@ export function CustomAppBuilder({
                       })
                     }
                     placeholder="KEY"
-                    className="col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"
+                    className="sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono"
                   />
-                  <div className="col-span-5 relative flex items-center">
+                  <div className="sm:col-span-5 relative flex items-center">
                     <input
                       type={env.isSecret && !revealed ? 'password' : 'text'}
                       value={env.value}
@@ -694,7 +694,7 @@ export function CustomAppBuilder({
                         })
                       }
                       placeholder="Value"
-                      className="w-full pl-2.5 pr-7 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"
+                      className="w-full pl-2.5 pr-7 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono"
                     />
                     {env.isSecret && (
                       <button
@@ -708,7 +708,7 @@ export function CustomAppBuilder({
                       </button>
                     )}
                   </div>
-                  <label className="col-span-2 inline-flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+                  <label className="sm:col-span-2 inline-flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={Boolean(env.isSecret)}

@@ -209,10 +209,10 @@ export function InstallWizard({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl max-h-[92vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-4">
+      <div className="w-full max-w-4xl max-h-[95vh] sm:max-h-[92vh] bg-white rounded-xl sm:rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-4">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <AppIcon src={config.iconUrl} name={config.title || config.name} size="sm" />
             <div className="min-w-0">
@@ -235,8 +235,8 @@ export function InstallWizard({
         </div>
 
         {/* 6-Step Progress Bar */}
-        <div className="px-6 py-3 border-b border-slate-200/80 bg-white overflow-x-auto">
-          <div className="flex items-center justify-between gap-2 min-w-[620px]">
+        <div className="px-4 sm:px-6 py-2.5 sm:py-3 border-b border-slate-200/80 bg-white overflow-x-auto">
+          <div className="flex items-center justify-between gap-2 min-w-[580px]">
             {STEPS.map((s) => {
               const Icon = s.icon;
               const isCurrent = step === s.id;
@@ -248,7 +248,7 @@ export function InstallWizard({
                   onClick={() => deployState === 'idle' && setStep(s.id)}
                   className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                     isCurrent
-                      ? 'bg-blue-600 text-white shadow-xs'
+                      ? 'bg-blue-600 text-white shadow-xs ring-2 ring-orange-400/50'
                       : isDone
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         : 'bg-slate-100 text-slate-500 hover:bg-slate-200/70'
@@ -269,7 +269,7 @@ export function InstallWizard({
         </div>
 
         {/* Step Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {/* STEP 1: Basic Info */}
           {step === 1 && (
             <div className="space-y-4">

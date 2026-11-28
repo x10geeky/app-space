@@ -269,8 +269,9 @@ export default function App() {
           {/* App Brand */}
           <div className="flex items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm">
+              <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 text-white flex items-center justify-center shadow-sm shrink-0">
                 <Server className="w-5 h-5" />
+                <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-orange-500 ring-2 ring-white" />
               </div>
               <div>
                 <p className="text-sm font-bold leading-tight text-slate-900">App Space</p>
@@ -308,8 +309,8 @@ export default function App() {
                   </span>
                   {item.id === 'installed' && installed.length > 0 && (
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                        active ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-700'
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                        active ? 'bg-white/20 text-white' : 'bg-orange-100 text-orange-700'
                       }`}
                     >
                       {installed.length}
@@ -348,20 +349,20 @@ export default function App() {
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Desktop Toolbar */}
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 flex-1 min-w-[200px]">
+        {/* Top Desktop & Mobile Toolbar */}
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-slate-200 bg-white text-slate-600"
+              className="lg:hidden p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 cursor-pointer shrink-0"
               aria-label="Open menu"
             >
               <Menu className="w-4 h-4" />
             </button>
 
             {/* Global Search Shortcut */}
-            <div className="relative flex-1 max-w-md">
+            <div className="relative flex-1 min-w-0 max-w-md">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 ref={searchInputRef}
@@ -374,8 +375,8 @@ export default function App() {
                 onFocus={() => {
                   if (globalSearch.trim() && section !== 'store') setSection('store');
                 }}
-                placeholder="Search apps across catalogs... (⌘K or /)"
-                className="w-full pl-9 pr-14 py-2 rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 text-xs outline-none transition-all"
+                placeholder="Search apps... (⌘K)"
+                className="w-full pl-9 pr-3 sm:pr-14 py-2 rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 text-xs outline-none transition-all"
               />
               <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-mono text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2">
                 ⌘K
@@ -383,12 +384,12 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right Toolbar Pills: Dedicated Import, P0.1 Docker Pill, UGOS User Badge */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Right Toolbar Pills */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setImportOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
             >
               <DownloadCloud className="w-3.5 h-3.5" />
               <span>Import</span>
@@ -398,23 +399,26 @@ export default function App() {
               type="button"
               onClick={() => navigate('settings')}
               title={docker.message || docker.socketPath}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl border text-xs font-medium cursor-pointer transition-colors ${
                 docker.accessible
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                  : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                  : 'border-orange-200 bg-orange-50 text-orange-800 hover:bg-orange-100'
               }`}
             >
               {docker.accessible ? (
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               ) : (
-                <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
+                <ShieldAlert className="w-3.5 h-3.5 text-orange-600 shrink-0" />
               )}
-              <span>
+              <span className="hidden sm:inline">
                 Docker: {docker.accessible ? 'Live' : 'Simulation'}
+              </span>
+              <span className="sm:hidden">
+                {docker.accessible ? 'Live' : 'Sim'}
               </span>
             </button>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-700">
+            <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-700">
               <UserCheck className="w-3.5 h-3.5 text-blue-600" />
               <span className="font-medium">{authUser}</span>
               <span className="text-[10px] uppercase px-1.5 py-0.2 rounded bg-white border border-slate-200 text-slate-500 font-mono">
@@ -444,7 +448,7 @@ export default function App() {
         )}
 
         {/* Active View */}
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-6 pb-24 lg:pb-6 max-w-[1440px] w-full mx-auto min-w-0">
           {section === 'home' && (
             <HomeView
               apps={apps}
@@ -543,9 +547,50 @@ export default function App() {
         />
       )}
 
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-1 grid grid-cols-5 gap-0.5 shadow-lg"
+      >
+        {NAV_ITEMS.slice(0, 5).map((item) => {
+          const Icon = item.icon;
+          const active = section === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => navigate(item.id)}
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-semibold transition-colors cursor-pointer ${
+                active
+                  ? 'text-blue-600 bg-blue-50/80'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span className="truncate max-w-full">
+                {item.id === 'home'
+                  ? 'Home'
+                  : item.id === 'store'
+                    ? 'Store'
+                    : item.id === 'installed'
+                      ? 'Apps'
+                      : item.id === 'custom'
+                        ? 'Custom'
+                        : 'Repos'}
+              </span>
+              {item.id === 'installed' && installed.length > 0 && (
+                <span className="absolute top-1 right-2.5 min-w-[14px] h-[14px] px-1 rounded-full bg-orange-600 text-white text-[9px] flex items-center justify-center leading-none">
+                  {installed.length}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
       {/* Toast Stack */}
       {toasts.length > 0 && (
-        <div className="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm">
+        <div className="fixed bottom-20 lg:bottom-4 right-3 left-3 sm:left-auto sm:right-4 z-[60] flex flex-col gap-2 sm:max-w-sm">
           {toasts.map((t) => (
             <div
               key={t.id}

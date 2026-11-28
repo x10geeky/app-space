@@ -170,17 +170,17 @@ export function ImportCenter({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-      <div className="w-full max-w-5xl max-h-[92vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-4">
+      <div className="w-full max-w-5xl max-h-[95vh] sm:max-h-[92vh] bg-white rounded-xl sm:rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center shrink-0">
               <DownloadCloud className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h2 className="text-base font-bold text-slate-900">Import Center</h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 truncate sm:whitespace-normal">
                 Convert Docker Compose YAML stacks or <code className="font-mono">docker run</code> commands with full safety inspection
               </p>
             </div>
@@ -197,7 +197,7 @@ export function ImportCenter({
         </div>
 
         {/* Tabs */}
-        <div className="px-6 pt-3 border-b border-slate-200 bg-white flex items-center gap-2">
+        <div className="px-4 sm:px-6 pt-3 border-b border-slate-200 bg-white flex items-center gap-2 overflow-x-auto">
           <button
             type="button"
             onClick={() => setTab('compose')}
@@ -225,7 +225,7 @@ export function ImportCenter({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {tab === 'compose' ? (
             <div className="space-y-5">
               {/* Upload / Paste Toolbar */}

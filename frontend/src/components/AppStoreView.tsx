@@ -95,8 +95,8 @@ export function AppStoreView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative flex-1 min-w-[220px] sm:w-72">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+            <div className="relative flex-1 min-w-0 sm:w-64 lg:w-72">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
@@ -117,29 +117,32 @@ export function AppStoreView({
               )}
             </div>
 
-            <select
-              value={selectedRepo}
-              onChange={(e) => setSelectedRepo(e.target.value)}
-              aria-label="Filter by repository"
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:border-blue-500 focus:outline-none cursor-pointer"
-            >
-              <option value="all">All Repositories</option>
-              {catalogs.map((repo) => (
-                <option key={repo.id} value={repo.id}>
-                  {repo.name} ({repo.appCount})
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center gap-2">
+              <select
+                value={selectedRepo}
+                onChange={(e) => setSelectedRepo(e.target.value)}
+                aria-label="Filter by repository"
+                className="flex-1 sm:flex-initial min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:border-blue-500 focus:outline-none cursor-pointer"
+              >
+                <option value="all">All Repositories</option>
+                {catalogs.map((repo) => (
+                  <option key={repo.id} value={repo.id}>
+                    {repo.name} ({repo.appCount})
+                  </option>
+                ))}
+              </select>
 
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={refreshing}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 disabled:opacity-60 transition-colors cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-blue-600' : ''}`} />
-              <span>Sync Catalogs</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={refreshing}
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-orange-200 bg-orange-50 hover:bg-orange-100 text-xs font-semibold text-orange-700 disabled:opacity-60 transition-colors cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-orange-600' : 'text-orange-600'}`} />
+                <span className="hidden sm:inline">Sync Catalogs</span>
+                <span className="sm:hidden">Sync</span>
+              </button>
+            </div>
           </div>
         </div>
 
