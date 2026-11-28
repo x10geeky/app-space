@@ -57,14 +57,14 @@ export function HomeView({
   return (
     <div className="space-y-5 sm:space-y-6">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-blue-50/40 to-orange-50/40 p-4 sm:p-6 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 sm:gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200/80 text-orange-700 text-xs font-medium">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-blue-50/40 to-orange-50/35 p-4 sm:p-6 shadow-xs">
+        <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 border border-orange-200/80 text-orange-700 text-xs font-medium whitespace-nowrap">
               <Sparkles className="w-3.5 h-3.5 text-orange-600 shrink-0" />
               <span>App Space v0.1.0 · UGOS Pro Ready</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug">
               Self-Hosted Apps, Visual Setup &amp; Compose Freedom
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -78,25 +78,25 @@ export function HomeView({
             <button
               type="button"
               onClick={() => onNavigate('store')}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium shadow-xs transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Store className="w-4 h-4" />
+              <Store className="w-4 h-4 shrink-0" />
               <span>Browse App Store</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('custom')}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium shadow-xs transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Hammer className="w-4 h-4 text-slate-500" />
+              <Hammer className="w-4 h-4 text-slate-500 shrink-0" />
               <span>Custom App Builder</span>
             </button>
             <button
               type="button"
               onClick={onOpenImport}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-medium shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-medium shadow-xs transition-colors cursor-pointer whitespace-nowrap"
             >
-              <DownloadCloud className="w-4 h-4" />
+              <DownloadCloud className="w-4 h-4 shrink-0" />
               <span>Import Compose / CLI</span>
             </button>
           </div>
@@ -265,7 +265,7 @@ export function HomeView({
         <button
           type="button"
           onClick={onOpenImport}
-          className="group text-left rounded-2xl border border-slate-200/80 bg-white hover:border-orange-300 hover:shadow-sm p-4 transition-all cursor-pointer"
+          className="group text-left rounded-2xl border border-slate-200/80 bg-white hover:border-blue-300 hover:shadow-sm p-4 transition-all cursor-pointer"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center shrink-0">

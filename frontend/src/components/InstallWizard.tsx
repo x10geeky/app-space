@@ -248,7 +248,7 @@ export function InstallWizard({
                   onClick={() => deployState === 'idle' && setStep(s.id)}
                   className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                     isCurrent
-                      ? 'bg-blue-600 text-white shadow-xs ring-2 ring-orange-400/50'
+                      ? 'bg-blue-600 text-white shadow-xs'
                       : isDone
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         : 'bg-slate-100 text-slate-500 hover:bg-slate-200/70'
