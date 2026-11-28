@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Interactive build + install/update script for App Space on UGREEN NAS (UGOS Pro).
+# Interactive remote build + install/update script for App Space on UGREEN NAS (UGOS Pro).
+# Builds directly on the NAS Docker engine (no Docker Desktop required on your Mac).
 # Usage: ./deploy.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 IMAGE="ugos-community/appstore:0.1.0"
-ARCH="amd64"
-TAR_PATH="/tmp/ugos-appstore-deploy.tar"
+SRC_TAR="/tmp/app-space-src.tar.gz"
 COMPOSE_SRC="${ROOT}/ugos_docker/com.ugos.community.appstore/rootfs_common/docker-compose.yaml"
 REMOTE_DIR="/volume1/docker/app-space"
 
@@ -44,13 +44,19 @@ if [[ -z "${NAS_HOST}" || -z "${NAS_USER}" ]]; then
 fi
 
 echo
-echo "==> [1/4] Building Docker image ${IMAGE} (linux/${ARCH})..."
-docker buildx build --platform "linux/${ARCH}" --provenance=false --sbom=false \
-  -t "${IMAGE}" --load "${ROOT}"
-
-echo "==> [2/4] Saving image tarball..."
-rm -f "${TAR_PATH}"
-docker save "${IMAGE}" -o "${TAR_PATH}"
+echo "==> [1/3] Packaging source code (building on NAS, no local Docker needed)..."
+rm -f "${SRC_TAR}"
+COPYFILE_DISABLE=1 tar -czf "${SRC_TAR}" \
+  --exclude='node_modules' \
+  --exclude='dist' \
+  --exclude='.git' \
+  --exclude='.env' \
+  --exclude='*.upk' \
+  --exclude='*.tar' \
+  --exclude='ugos_docker/*/build_dir' \
+  --exclude='ugos_docker/*/rootfs_*/images' \
+  -C "${ROOT}" \
+  Dockerfile .dockerignore backend frontend
 
 run_scp() {
   local src="$1"
@@ -89,23 +95,23 @@ run_ssh() {
   fi
 }
 
-echo "==> [3/4] Uploading image & compose file to ${NAS_HOST}..."
-run_ssh "mkdir -p /tmp/app-space-deploy"
-run_scp "${TAR_PATH}" "/tmp/app-space-deploy/ugos-appstore.tar"
+echo "==> [2/3] Uploading source & compose file to ${NAS_HOST}..."
+run_ssh "rm -rf /tmp/app-space-deploy && mkdir -p /tmp/app-space-deploy/src"
+run_scp "${SRC_TAR}" "/tmp/app-space-deploy/app-space-src.tar.gz"
 run_scp "${COMPOSE_SRC}" "/tmp/app-space-deploy/docker-compose.yaml"
-rm -f "${TAR_PATH}"
+rm -f "${SRC_TAR}"
 
-echo "==> [4/4] Loading image and starting/updating App Space on ${NAS_HOST}..."
+echo "==> [3/3] Building image and starting/updating App Space on ${NAS_HOST}..."
 SUDO_PREFIX="sudo"
 if [[ -n "${NAS_PASS}" ]]; then
-  # Pass password safely via base64 to avoid shell escaping issues
   PASS_B64="$(printf '%s' "${NAS_PASS}" | base64)"
   REMOTE_SCRIPT=$(cat <<EOF
 set -e
 PASS=\$(printf '%s' '${PASS_B64}' | base64 -d)
 run_sudo() { printf '%s\n' "\$PASS" | sudo -S "\$@"; }
+tar -xzf /tmp/app-space-deploy/app-space-src.tar.gz -C /tmp/app-space-deploy/src
 run_sudo mkdir -p "${REMOTE_DIR}" /volume1/docker/ugos-community-store
-run_sudo docker load -i /tmp/app-space-deploy/ugos-appstore.tar
+run_sudo docker build -t "${IMAGE}" /tmp/app-space-deploy/src
 EXISTING_CFG=\$(run_sudo docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' ugos-community-appstore 2>/dev/null || true)
 if [ -n "\$EXISTING_CFG" ] && [ -f "\$EXISTING_CFG" ]; then
   echo "Updating existing App Space project (\$EXISTING_CFG)..."
@@ -113,7 +119,6 @@ if [ -n "\$EXISTING_CFG" ] && [ -f "\$EXISTING_CFG" ]; then
 else
   echo "Deploying App Space in ${REMOTE_DIR}..."
   run_sudo cp /tmp/app-space-deploy/docker-compose.yaml "${REMOTE_DIR}/docker-compose.yaml"
-  run_sudo rm -f /tmp/app-space-deploy/docker-compose.yaml
   run_sudo docker rm -f ugos-community-appstore 2>/dev/null || true
   run_sudo docker compose -f "${REMOTE_DIR}/docker-compose.yaml" up -d --force-recreate
 fi
@@ -123,8 +128,9 @@ EOF
 else
   REMOTE_SCRIPT=$(cat <<EOF
 set -e
+tar -xzf /tmp/app-space-deploy/app-space-src.tar.gz -C /tmp/app-space-deploy/src
 ${SUDO_PREFIX} mkdir -p "${REMOTE_DIR}" /volume1/docker/ugos-community-store
-${SUDO_PREFIX} docker load -i /tmp/app-space-deploy/ugos-appstore.tar
+${SUDO_PREFIX} docker build -t "${IMAGE}" /tmp/app-space-deploy/src
 EXISTING_CFG=\$(${SUDO_PREFIX} docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' ugos-community-appstore 2>/dev/null || true)
 if [ -n "\$EXISTING_CFG" ] && [ -f "\$EXISTING_CFG" ]; then
   echo "Updating existing App Space project (\$EXISTING_CFG)..."
