@@ -11,10 +11,32 @@ COMPOSE_SRC="${ROOT}/ugos_docker/com.ugos.community.appstore/rootfs_common/docke
 REMOTE_DIR="/volume1/docker/app-space"
 
 echo "=== App Space — Deploy / Update to UGREEN NAS ==="
-read -rp "NAS IP / Hostname: " NAS_HOST
-read -rp "SSH Username: " NAS_USER
-read -rsp "SSH Password (leave empty to use SSH key): " NAS_PASS
-echo
+ENV_FILE="${ROOT}/.env"
+if [[ -f "${ENV_FILE}" ]]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "${ENV_FILE}"
+  set +a
+fi
+
+if [[ -z "${NAS_HOST:-}" ]]; then
+  read -rp "NAS IP / Hostname: " NAS_HOST
+else
+  echo "Using NAS_HOST from .env: ${NAS_HOST}"
+fi
+
+if [[ -z "${NAS_USER:-}" ]]; then
+  read -rp "SSH Username: " NAS_USER
+else
+  echo "Using NAS_USER from .env: ${NAS_USER}"
+fi
+
+if [[ -z "${NAS_PASS:-}" && "${NAS_USE_SSH_KEY:-0}" != "1" ]]; then
+  read -rsp "SSH Password (leave empty to use SSH key): " NAS_PASS
+  echo
+elif [[ -n "${NAS_PASS:-}" ]]; then
+  echo "Using NAS_PASS from .env"
+fi
 
 if [[ -z "${NAS_HOST}" || -z "${NAS_USER}" ]]; then
   echo "Error: NAS IP and SSH Username are required." >&2
