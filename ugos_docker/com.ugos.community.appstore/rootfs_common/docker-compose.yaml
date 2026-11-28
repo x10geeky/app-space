@@ -1,0 +1,23 @@
+# UGOS Community App Store — Docker app definition for UGOS Pro
+#
+# /volume1 is mounted at the SAME path inside the container so that compose files the
+# store writes (and relative/absolute bind paths inside them) resolve identically for
+# the host Docker daemon.
+services:
+  appstore:
+    image: ugos-community/appstore:0.1.0
+    container_name: ugos-community-appstore
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    environment:
+      UGOS_PORT: "8090"
+      UGOS_STORAGE_BASE: /volume1
+      UGOS_DATA_DIR: /volume1/docker/ugos-community-store
+      UGOS_FRONTEND_DIR: /app/www
+      UGOS_AUTH_MODE: auto
+      UGOS_REQUIRE_DOCKER: "1"
+      TZ: Asia/Bangkok
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /volume1:/volume1

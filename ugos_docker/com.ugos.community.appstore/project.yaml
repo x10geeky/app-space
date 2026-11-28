@@ -1,0 +1,66 @@
+# Configuration specification version
+spec_version: "2.1"
+# Application ID
+app_id: com.ugos.community.appstore
+# Application version
+version: 0.1.0
+# Supported CPU architectures
+support_arch:
+  - amd64
+# Supported product series: nasync (UGREEN NAS)
+product_series:
+  - nasync
+# Supported client types
+supports:
+  - app
+  - pc
+# Docker application: the service is defined in rootfs_common/docker-compose.yaml
+is_docker_app: true
+# Minimum Docker Engine version on the NAS
+depend_docker_version: 20.10.0
+# Service HTTP listen port
+port: 8090
+# Desktop open type: inner window
+open_type: inner
+# Only accessible to administrators
+only_admin: true
+# Application categories
+tag_types:
+  - utility
+  - devtool
+# Minimum firmware version
+depend_fw_version: 1.13.0.0000
+# Support migration
+support_migration: true
+# Allow users to authorize access to personal folders and shared folders
+allow_add_access_path: true
+# Compliance and support links
+privacy_policy_link:
+  - https://github.com/ugos-community/ugos-appstore
+license_agreement_link:
+  - https://github.com/ugos-community/ugos-appstore/blob/main/LICENSE
+source_code_link:
+  - https://github.com/ugos-community/ugos-appstore
+technical_support_link:
+  - https://github.com/ugos-community/ugos-appstore/issues
+# System permissions
+permissions:
+  - NETWORK.ACCESS_INTERNET
+# Internationalization / Display Information
+i18n:
+  en-US:
+    name: Community App Store
+    description: Docker Community App Store, Compose/CLI Importer, Visual 6-Step Installer, and Custom App Builder for UGOS Pro.
+    author: UGOS Community
+    official: https://github.com/ugos-community/ugos-appstore
+    help: https://github.com/ugos-community/ugos-appstore/wiki
+    publisher: UGOS Community Contributors
+    publisher_link: https://github.com/ugos-community/ugos-appstore
+  zh-CN:
+    name: 绿联社区应用中心
+    description: 专为 UGOS Pro 打造的 Docker 社区应用商店、Compose/CLI 导入器、可视化 6 步安装向导与自定义应用构建器。
+    author: UGOS 社区
+    official: https://github.com/ugos-community/ugos-appstore
+    help: https://github.com/ugos-community/ugos-appstore/wiki
+    publisher: UGOS 社区贡献者
+    publisher_link: https://github.com/ugos-community/ugos-appstore

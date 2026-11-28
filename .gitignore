@@ -1,0 +1,10 @@
+.DS_Store
+.env
+*.local
+node_modules/
+dist/
+frontend/dist/
+ugos_docker/*/build_dir/
+ugos_docker/*/rootfs_*/images/*.tar
+*.upk
+*.tar

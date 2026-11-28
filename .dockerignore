@@ -1,0 +1,10 @@
+**/node_modules
+**/.DS_Store
+frontend/dist
+frontend/tsconfig.tsbuildinfo
+backend/bin
+dist
+upk
+ugos_package
+ugos_docker
+tools
