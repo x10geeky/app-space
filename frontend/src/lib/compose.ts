@@ -77,6 +77,7 @@ export function catalogAppToConfig(app: CatalogApp, settings: StoreSettings): Ap
     hostPath: normalizeHostPath(vol.hostPath, appSlug, vol.containerPath, shareRoot),
     containerPath: vol.containerPath,
     readOnly: Boolean(vol.readOnly),
+    chown: vol.chown,
   }));
 
   const envList: EnvVar[] = (app.environment || []).map((item) => {
@@ -129,6 +130,8 @@ export function catalogAppToConfig(app: CatalogApp, settings: StoreSettings): Ap
     cpus: '',
     restartPolicy: app.restartPolicy || 'unless-stopped',
     capabilities: [],
+    shmSize: app.shmSize,
+    securityOpt: app.securityOpt,
     repositoryId: app.repositoryId,
   };
 }
@@ -214,11 +217,21 @@ export function buildComposeYAMLClient(cfg: AppConfig): string {
       lines.push(`      - ${cap}`);
     }
   }
+  if (cfg.securityOpt?.length) {
+    lines.push('    security_opt:');
+    for (const opt of cfg.securityOpt.filter(Boolean)) {
+      const normalized = /^seccomp=https?:\/\//i.test(opt) ? 'seccomp=./seccomp.json' : opt;
+      lines.push(`      - ${normalized}`);
+    }
+  }
   if (cfg.privileged) {
     lines.push('    privileged: true');
   }
   if (cfg.memoryLimit) {
     lines.push(`    mem_limit: ${cfg.memoryLimit}`);
+  }
+  if (cfg.shmSize) {
+    lines.push(`    shm_size: ${cfg.shmSize}`);
   }
   if (cfg.cpuShares && cfg.cpuShares > 0) {
     lines.push(`    cpu_shares: ${cfg.cpuShares}`);

@@ -59,6 +59,8 @@ type customAppEntry struct {
 	Volumes       []models.VolumeMapping `json:"volumes"`
 	Environment   []models.EnvVar        `json:"environment"`
 	RestartPolicy string                 `json:"restartPolicy"`
+	ShmSize       string                 `json:"shmSize,omitempty"`
+	SecurityOpt   []string               `json:"securityOpt,omitempty"`
 	Documentation string                 `json:"documentation"`
 	Instructions  string                 `json:"instructions"`
 }
@@ -146,6 +148,8 @@ func convertCustomEntries(entries []customAppEntry) ([]models.CatalogApp, error)
 			Volumes:       e.Volumes,
 			Environment:   e.Environment,
 			RestartPolicy: strings.TrimSpace(e.RestartPolicy),
+			ShmSize:       strings.TrimSpace(e.ShmSize),
+			SecurityOpt:   e.SecurityOpt,
 			Documentation: strings.TrimSpace(e.Documentation),
 			Instructions:  strings.TrimSpace(e.Instructions),
 		})

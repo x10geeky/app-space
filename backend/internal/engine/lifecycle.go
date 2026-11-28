@@ -8,9 +8,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"io/fs"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -52,6 +56,9 @@ func (e *Engine) DeployApp(ctx context.Context, cfg models.AppConfig) (models.In
 	if err := e.ensureDeploymentDir(appID, composeYAML); err != nil {
 		return models.InstalledApp{}, err
 	}
+	if err := e.prepareSupportFiles(ctx, appID, cfg); err != nil {
+		return models.InstalledApp{}, err
+	}
 
 	dataPaths := extractDataPaths([]models.AppConfig{cfg})
 	perm := e.CheckPermissions(ctx)
@@ -61,6 +68,9 @@ func (e *Engine) DeployApp(ctx context.Context, cfg models.AppConfig) (models.In
 
 	status := "simulated"
 	if perm.Accessible && perm.Mode == "live" {
+		if err := prepareVolumeOwnership(cfg.Volumes); err != nil {
+			return models.InstalledApp{}, err
+		}
 		composePath := e.composeFilePath(appID)
 		if _, err := e.runDockerCompose(ctx, composeProjectName(appID), composePath, "up", "-d"); err != nil {
 			return models.InstalledApp{}, fmt.Errorf("docker compose up failed: %w", err)
@@ -349,6 +359,73 @@ func (e *Engine) ensureDeploymentDir(appID, composeYAML string) error {
 		return fmt.Errorf("failed to create deployment directory %s: %w", dir, err)
 	}
 	return os.WriteFile(e.composeFilePath(appID), []byte(composeYAML+"\n"), 0o644)
+}
+
+func (e *Engine) prepareSupportFiles(ctx context.Context, appID string, cfg models.AppConfig) error {
+	if e.dataDir == "" {
+		return nil
+	}
+	for _, opt := range cfg.SecurityOpt {
+		trimmed := strings.TrimSpace(opt)
+		lower := strings.ToLower(trimmed)
+		if !strings.HasPrefix(lower, "seccomp=http://") && !strings.HasPrefix(lower, "seccomp=https://") {
+			continue
+		}
+		seccompURL := trimmed[len("seccomp="):]
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, seccompURL, nil)
+		if err != nil {
+			return fmt.Errorf("invalid seccomp URL %q: %w", seccompURL, err)
+		}
+		client := &http.Client{Timeout: 20 * time.Second}
+		resp, err := client.Do(req)
+		if err != nil {
+			return fmt.Errorf("failed to download seccomp profile from %s: %w", seccompURL, err)
+		}
+		body, readErr := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+		resp.Body.Close()
+		if readErr != nil {
+			return fmt.Errorf("failed to read seccomp profile: %w", readErr)
+		}
+		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			return fmt.Errorf("seccomp profile download returned HTTP %d", resp.StatusCode)
+		}
+		dest := filepath.Join(e.deploymentDir(appID), "seccomp.json")
+		if err := os.WriteFile(dest, body, 0o644); err != nil {
+			return fmt.Errorf("failed to write seccomp profile %s: %w", dest, err)
+		}
+	}
+	return nil
+}
+
+func prepareVolumeOwnership(volumes []models.VolumeMapping) error {
+	for _, v := range volumes {
+		spec := strings.TrimSpace(v.Chown)
+		hostPath := strings.TrimSpace(v.HostPath)
+		if spec == "" || hostPath == "" || !filepath.IsAbs(hostPath) {
+			continue
+		}
+		parts := strings.Split(spec, ":")
+		if len(parts) != 2 {
+			return fmt.Errorf("invalid volume chown %q for %s (expected uid:gid)", spec, hostPath)
+		}
+		uid, err1 := strconv.Atoi(strings.TrimSpace(parts[0]))
+		gid, err2 := strconv.Atoi(strings.TrimSpace(parts[1]))
+		if err1 != nil || err2 != nil || uid < 0 || gid < 0 {
+			return fmt.Errorf("invalid volume chown %q for %s (expected numeric uid:gid)", spec, hostPath)
+		}
+		if err := os.MkdirAll(hostPath, 0o755); err != nil {
+			return fmt.Errorf("failed to create volume directory %s: %w", hostPath, err)
+		}
+		if err := filepath.WalkDir(hostPath, func(p string, _ fs.DirEntry, walkErr error) error {
+			if walkErr != nil {
+				return walkErr
+			}
+			return os.Chown(p, uid, gid)
+		}); err != nil {
+			return fmt.Errorf("failed to chown %s to %d:%d: %w", hostPath, uid, gid, err)
+		}
+	}
+	return nil
 }
 
 func (e *Engine) writeSimState(appID, status, logLine string) {

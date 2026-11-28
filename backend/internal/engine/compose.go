@@ -50,6 +50,14 @@ func (e *Engine) GenerateCompose(cfg models.AppConfig) (string, error) {
 			}
 		}
 	}
+	if len(cfg.SecurityOpt) > 0 {
+		b.WriteString("    security_opt:\n")
+		for _, opt := range cfg.SecurityOpt {
+			if o := normalizeSecurityOptForCompose(opt); o != "" {
+				b.WriteString(fmt.Sprintf("      - %s\n", formatYAMLScalar(o)))
+			}
+		}
+	}
 	if len(cfg.Ports) > 0 {
 		b.WriteString("    ports:\n")
 		for _, p := range cfg.Ports {
@@ -100,6 +108,9 @@ func (e *Engine) GenerateCompose(cfg models.AppConfig) (string, error) {
 	if mem := strings.TrimSpace(cfg.MemoryLimit); mem != "" {
 		b.WriteString(fmt.Sprintf("    mem_limit: %s\n", formatYAMLScalar(mem)))
 	}
+	if shm := strings.TrimSpace(cfg.ShmSize); shm != "" {
+		b.WriteString(fmt.Sprintf("    shm_size: %s\n", formatYAMLScalar(shm)))
+	}
 	if cfg.CPUShares > 0 {
 		b.WriteString(fmt.Sprintf("    cpu_shares: %d\n", cfg.CPUShares))
 	}
@@ -108,6 +119,20 @@ func (e *Engine) GenerateCompose(cfg models.AppConfig) (string, error) {
 	}
 
 	return b.String(), nil
+}
+
+// normalizeSecurityOptForCompose converts remote seccomp profile URLs (seccomp=https://...)
+// to the local deployment-relative path (seccomp=./seccomp.json) used by Docker Compose.
+func normalizeSecurityOptForCompose(opt string) string {
+	trimmed := strings.TrimSpace(opt)
+	if trimmed == "" {
+		return ""
+	}
+	lower := strings.ToLower(trimmed)
+	if strings.HasPrefix(lower, "seccomp=http://") || strings.HasPrefix(lower, "seccomp=https://") {
+		return "seccomp=./seccomp.json"
+	}
+	return trimmed
 }
 
 // ValidateConfig checks an AppConfig against deployment constraints, UGOS NAS safety rules,

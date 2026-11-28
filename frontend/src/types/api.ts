@@ -33,6 +33,7 @@ export interface VolumeMapping {
   hostPath: string;
   containerPath: string;
   readOnly: boolean;
+  chown?: string;
 }
 
 export interface EnvVar {
@@ -76,6 +77,8 @@ export interface CatalogApp {
   volumes: VolumeMapping[];
   environment: EnvVar[];
   restartPolicy: string;
+  shmSize?: string;
+  securityOpt?: string[];
   documentation: string;
   instructions: string;
   installed: boolean;
@@ -103,6 +106,8 @@ export interface AppConfig {
   cpus?: string;
   restartPolicy: string;
   capabilities: string[];
+  shmSize?: string;
+  securityOpt?: string[];
   repositoryId?: string;
   composeYaml?: string;
 }

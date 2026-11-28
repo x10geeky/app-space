@@ -14,6 +14,7 @@ type VolumeMapping struct {
 	HostPath      string `json:"hostPath"`
 	ContainerPath string `json:"containerPath"`
 	ReadOnly      bool   `json:"readOnly"`
+	Chown         string `json:"chown,omitempty"`
 }
 
 // EnvVar defines a container environment variable with optional UI metadata.
@@ -60,6 +61,8 @@ type CatalogApp struct {
 	Volumes        []VolumeMapping `json:"volumes"`
 	Environment    []EnvVar        `json:"environment"`
 	RestartPolicy  string          `json:"restartPolicy"`
+	ShmSize        string          `json:"shmSize,omitempty"`
+	SecurityOpt    []string        `json:"securityOpt,omitempty"`
 	Documentation  string          `json:"documentation"`
 	Instructions   string          `json:"instructions"`
 	Installed      bool            `json:"installed"`
@@ -88,6 +91,8 @@ type AppConfig struct {
 	CPUs          string          `json:"cpus,omitempty"`
 	RestartPolicy string          `json:"restartPolicy"`
 	Capabilities  []string        `json:"capabilities"`
+	ShmSize       string          `json:"shmSize,omitempty"`
+	SecurityOpt   []string        `json:"securityOpt,omitempty"`
 	RepositoryID  string          `json:"repositoryId,omitempty"`
 	ComposeYAML   string          `json:"composeYaml,omitempty"`
 }
