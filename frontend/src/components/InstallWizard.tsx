@@ -549,6 +549,53 @@ export function InstallWizard({
                           </button>
                         </div>
                       </div>
+
+                      {!vol.readOnly && (
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/70">
+                          <span className="text-[11px] font-medium text-slate-600">
+                            Folder Owner (UID:GID):
+                          </span>
+                          <select
+                            value={
+                              !vol.chown
+                                ? ''
+                                : vol.chown === '1000:1000'
+                                  ? '1000:1000'
+                                  : 'custom'
+                            }
+                            onChange={(e) => {
+                              const next = e.target.value === 'custom' ? '1000:1000' : e.target.value;
+                              setConfig((prev) => ({
+                                ...prev,
+                                volumes: prev.volumes.map((item, i) =>
+                                  i === idx ? { ...item, chown: next || undefined } : item,
+                                ),
+                              }));
+                            }}
+                            className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 cursor-pointer"
+                          >
+                            <option value="">Default (root)</option>
+                            <option value="1000:1000">1000:1000 (Non-root container user)</option>
+                            <option value="custom">Custom UID:GID</option>
+                          </select>
+                          {vol.chown && (
+                            <input
+                              type="text"
+                              value={vol.chown}
+                              onChange={(e) =>
+                                setConfig((prev) => ({
+                                  ...prev,
+                                  volumes: prev.volumes.map((item, i) =>
+                                    i === idx ? { ...item, chown: e.target.value } : item,
+                                  ),
+                                }))
+                              }
+                              placeholder="1000:1000"
+                              className="w-28 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-mono"
+                            />
+                          )}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

@@ -10,6 +10,7 @@ import {
   ScrollText,
   Square,
   Trash2,
+  Wrench,
   X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -47,7 +48,7 @@ export function InstalledAppsView({
 
   const handleAction = async (
     app: InstalledApp,
-    action: 'start' | 'stop' | 'restart' | 'update',
+    action: 'start' | 'stop' | 'restart' | 'update' | 'fix-permissions',
   ) => {
     setBusyId(app.id);
     try {
@@ -249,6 +250,17 @@ export function InstalledAppsView({
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     <span>Update</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void handleAction(app, 'fix-permissions')}
+                    title="Apply 1000:1000 ownership to app data folders and restart"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-orange-200 bg-orange-50 hover:bg-orange-100 text-orange-700 text-xs font-medium cursor-pointer disabled:opacity-50"
+                  >
+                    <Wrench className="w-3.5 h-3.5" />
+                    <span>Fix Permissions</span>
                   </button>
 
                   <button

@@ -1252,14 +1252,16 @@ func (s *AppServer) handleInstalledAction(w http.ResponseWriter, r *http.Request
 		return
 	}
 	action := strings.ToLower(strings.TrimSpace(req.Action))
+	var newStatus string
 	switch action {
 	case "start", "stop", "restart", "update":
+		newStatus, err = s.engine.ContainerAction(r.Context(), app, action)
+	case "fix-permissions":
+		newStatus, err = s.engine.FixPermissions(r.Context(), app, "1000:1000")
 	default:
 		writeError(w, http.StatusBadRequest, fmt.Sprintf("unsupported action %q", req.Action))
 		return
 	}
-
-	newStatus, err := s.engine.ContainerAction(r.Context(), app, action)
 	if err != nil {
 		s.recordAudit(u.Username, "APP_"+strings.ToUpper(action), app.Title, "error", err.Error())
 		writeError(w, http.StatusInternalServerError, err.Error())

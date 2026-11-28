@@ -68,7 +68,7 @@ func (e *Engine) DeployApp(ctx context.Context, cfg models.AppConfig) (models.In
 
 	status := "simulated"
 	if perm.Accessible && perm.Mode == "live" {
-		if err := prepareVolumeOwnership(cfg.Volumes); err != nil {
+		if err := prepareVolumeOwnership(ctx, cfg.Volumes); err != nil {
 			return models.InstalledApp{}, err
 		}
 		composePath := e.composeFilePath(appID)
@@ -397,7 +397,7 @@ func (e *Engine) prepareSupportFiles(ctx context.Context, appID string, cfg mode
 	return nil
 }
 
-func prepareVolumeOwnership(volumes []models.VolumeMapping) error {
+func prepareVolumeOwnership(ctx context.Context, volumes []models.VolumeMapping) error {
 	for _, v := range volumes {
 		spec := strings.TrimSpace(v.Chown)
 		hostPath := strings.TrimSpace(v.HostPath)
@@ -413,19 +413,81 @@ func prepareVolumeOwnership(volumes []models.VolumeMapping) error {
 		if err1 != nil || err2 != nil || uid < 0 || gid < 0 {
 			return fmt.Errorf("invalid volume chown %q for %s (expected numeric uid:gid)", spec, hostPath)
 		}
-		if err := os.MkdirAll(hostPath, 0o755); err != nil {
-			return fmt.Errorf("failed to create volume directory %s: %w", hostPath, err)
-		}
-		if err := filepath.WalkDir(hostPath, func(p string, _ fs.DirEntry, walkErr error) error {
-			if walkErr != nil {
-				return walkErr
+
+		// Try direct chown first (fast path for paths mounted into the store container like /volume1).
+		if err := os.MkdirAll(hostPath, 0o755); err == nil {
+			walkErr := filepath.WalkDir(hostPath, func(p string, _ fs.DirEntry, wErr error) error {
+				if wErr != nil {
+					return wErr
+				}
+				return os.Chown(p, uid, gid)
+			})
+			if walkErr == nil {
+				continue
 			}
-			return os.Chown(p, uid, gid)
-		}); err != nil {
-			return fmt.Errorf("failed to chown %s to %d:%d: %w", hostPath, uid, gid, err)
+		}
+
+		// Fallback via host Docker daemon so paths on other volumes (e.g. /volume2) also work without SSH.
+		cmd := exec.CommandContext(
+			ctx,
+			"docker", "run", "--rm",
+			"-v", fmt.Sprintf("%s:/target", hostPath),
+			"alpine:3.20",
+			"chown", "-R", fmt.Sprintf("%d:%d", uid, gid), "/target",
+		)
+		var out bytes.Buffer
+		cmd.Stdout = &out
+		cmd.Stderr = &out
+		if err := cmd.Run(); err != nil {
+			return fmt.Errorf("failed to chown %s to %d:%d: %v (%s)", hostPath, uid, gid, err, strings.TrimSpace(out.String()))
 		}
 	}
 	return nil
+}
+
+// FixPermissions applies uid:gid ownership to an installed app's host volume directories
+// and restarts the container so permission errors (e.g. User 1000 cannot write to /data)
+// can be resolved directly from the UI without SSH.
+func (e *Engine) FixPermissions(ctx context.Context, app models.InstalledApp, chownSpec string) (string, error) {
+	spec := strings.TrimSpace(chownSpec)
+	if spec == "" {
+		spec = "1000:1000"
+	}
+
+	vols := make([]models.VolumeMapping, 0, len(app.Config.Volumes)+len(app.DataPaths))
+	for _, v := range app.Config.Volumes {
+		if strings.TrimSpace(v.HostPath) == "" || v.ReadOnly {
+			continue
+		}
+		if strings.TrimSpace(v.Chown) == "" {
+			v.Chown = spec
+		}
+		vols = append(vols, v)
+	}
+	if len(vols) == 0 {
+		for _, p := range app.DataPaths {
+			if strings.TrimSpace(p) == "" {
+				continue
+			}
+			vols = append(vols, models.VolumeMapping{
+				HostPath: p,
+				Chown:    spec,
+			})
+		}
+	}
+
+	perm := e.CheckPermissions(ctx)
+	if err := requireLiveDocker(perm); err != nil {
+		return "", err
+	}
+	if perm.Accessible && perm.Mode == "live" {
+		if err := prepareVolumeOwnership(ctx, vols); err != nil {
+			return "", err
+		}
+		return e.ContainerAction(ctx, app, "restart")
+	}
+
+	return "simulated", nil
 }
 
 func (e *Engine) writeSimState(appID, status, logLine string) {

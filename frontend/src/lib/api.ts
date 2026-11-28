@@ -535,7 +535,7 @@ export const api = {
     );
   },
 
-  async runInstalledAction(id: string, action: 'start' | 'stop' | 'restart' | 'update'): Promise<InstalledApp | { status: string; message?: string }> {
+  async runInstalledAction(id: string, action: 'start' | 'stop' | 'restart' | 'update' | 'fix-permissions'): Promise<InstalledApp | { status: string; message?: string }> {
     return withOfflineFallback(
       () =>
         requestJSON<InstalledApp | { status: string; message?: string }>(
