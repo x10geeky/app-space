@@ -112,14 +112,14 @@ rm -rf /tmp/app-space-deploy && mkdir -p /tmp/app-space-deploy/src
 tar -xzf /tmp/app-space-src.tar.gz -C /tmp/app-space-deploy/src
 run_sudo mkdir -p "${REMOTE_DIR}" /volume1/docker/ugos-community-store
 run_sudo docker build -t "${IMAGE}" /tmp/app-space-deploy/src
-EXISTING_CFG=\$(run_sudo docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' ugos-community-appstore 2>/dev/null || true)
+EXISTING_CFG=\$(run_sudo docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' app-space 2>/dev/null || true)
 if [ -n "\$EXISTING_CFG" ] && [ -f "\$EXISTING_CFG" ]; then
   echo "Updating existing App Space project (\$EXISTING_CFG)..."
   run_sudo docker compose -f "\$EXISTING_CFG" up -d --force-recreate
 else
   echo "Deploying App Space in ${REMOTE_DIR}..."
   run_sudo cp /tmp/app-space-docker-compose.yaml "${REMOTE_DIR}/docker-compose.yaml"
-  run_sudo docker rm -f ugos-community-appstore 2>/dev/null || true
+  run_sudo docker rm -f ugos-community-appstore app-space 2>/dev/null || true
   run_sudo docker compose -f "${REMOTE_DIR}/docker-compose.yaml" up -d --force-recreate
 fi
 rm -rf /tmp/app-space-deploy /tmp/app-space-src.tar.gz /tmp/app-space-docker-compose.yaml
@@ -132,14 +132,14 @@ rm -rf /tmp/app-space-deploy && mkdir -p /tmp/app-space-deploy/src
 tar -xzf /tmp/app-space-src.tar.gz -C /tmp/app-space-deploy/src
 ${SUDO_PREFIX} mkdir -p "${REMOTE_DIR}" /volume1/docker/ugos-community-store
 ${SUDO_PREFIX} docker build -t "${IMAGE}" /tmp/app-space-deploy/src
-EXISTING_CFG=\$(${SUDO_PREFIX} docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' ugos-community-appstore 2>/dev/null || true)
+EXISTING_CFG=\$(${SUDO_PREFIX} docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' app-space 2>/dev/null || true)
 if [ -n "\$EXISTING_CFG" ] && [ -f "\$EXISTING_CFG" ]; then
   echo "Updating existing App Space project (\$EXISTING_CFG)..."
   ${SUDO_PREFIX} docker compose -f "\$EXISTING_CFG" up -d --force-recreate
 else
   echo "Deploying App Space in ${REMOTE_DIR}..."
   ${SUDO_PREFIX} cp /tmp/app-space-docker-compose.yaml "${REMOTE_DIR}/docker-compose.yaml"
-  ${SUDO_PREFIX} docker rm -f ugos-community-appstore 2>/dev/null || true
+  ${SUDO_PREFIX} docker rm -f ugos-community-appstore app-space 2>/dev/null || true
   ${SUDO_PREFIX} docker compose -f "${REMOTE_DIR}/docker-compose.yaml" up -d --force-recreate
 fi
 rm -rf /tmp/app-space-deploy /tmp/app-space-src.tar.gz /tmp/app-space-docker-compose.yaml

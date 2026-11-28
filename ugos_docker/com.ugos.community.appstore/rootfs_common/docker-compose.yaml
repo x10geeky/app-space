@@ -4,9 +4,9 @@
 # store writes (and relative/absolute bind paths inside them) resolve identically for
 # the host Docker daemon.
 services:
-  appstore:
+  app-space:
     image: ugos-community/appstore:0.1.0
-    container_name: ugos-community-appstore
+    container_name: app-space
     restart: unless-stopped
     ports:
       - "8090:8090"
